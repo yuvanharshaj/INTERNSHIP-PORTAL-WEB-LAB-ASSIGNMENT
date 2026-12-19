@@ -1,0 +1,21 @@
+# Runtime SQLite database files (auto-created on first run)
+database/*.sqlite
+database/*.sqlite-wal
+database/*.sqlite-shm
+database/*.db
+
+# Uploaded resumes (keep folder guards tracked)
+uploads/*
+!uploads/.htaccess
+!uploads/index.php
+
+# Secrets & local config
+.env
+.env.*
+
+# Editor & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
