@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /confirmation.php
+Disallow: /my-resume.php
+Disallow: /my-biodata.php
+Disallow: /process.php
+Disallow: /includes/
+Disallow: /uploads/
+Disallow: /database/
+Disallow: /tools/
