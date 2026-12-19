@@ -1,17 +1,26 @@
 {
   "functions": {
     "api/index.php": {
-      "runtime": "vercel-php@0.6.2"
+      "runtime": "vercel-php@0.6.2",
+      "excludeFiles": "{database,uploads,docs,tools,.git}/**"
     }
   },
   "routes": [
     {
-      "src": "/(database|includes|uploads|docs)(/.*)?$",
-      "status": 403
+      "src": "/(database|includes|uploads|docs|tools|vendor|config)(/.*)?$",
+      "status": 403,
+      "headers": {
+        "X-Content-Type-Options": "nosniff"
+      }
     },
     {
       "src": "/assets/(.*)",
-      "dest": "/assets/$1"
+      "dest": "/assets/$1",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "SAMEORIGIN",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+      }
     },
     {
       "src": "/(.*)",

@@ -7,11 +7,14 @@ router.php
 README.md
 DEPLOY.md
 docs
+tools
 database/*.sqlite
 database/*.sqlite-wal
 database/*.sqlite-shm
+database/*.sqlite-journal
 database/*.db
 uploads/*
+!uploads/.gitkeep
 !uploads/.htaccess
 !uploads/index.php
 *.log

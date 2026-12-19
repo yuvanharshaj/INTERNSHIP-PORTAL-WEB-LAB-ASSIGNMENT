@@ -2,16 +2,24 @@
 database/*.sqlite
 database/*.sqlite-wal
 database/*.sqlite-shm
+database/*.sqlite-journal
 database/*.db
 
 # Uploaded resumes (keep folder guards tracked)
 uploads/*
+!uploads/.gitkeep
 !uploads/.htaccess
 !uploads/index.php
 
 # Secrets & local config
 .env
 .env.*
+includes/config.local*
+
+# Tooling / cache / build junk
+__pycache__/
+*.pyc
+node_modules/
 
 # Editor & OS metadata
 .vscode/

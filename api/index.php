@@ -2,16 +2,16 @@
 /**
  * api/index.php
  * Vercel serverless PHP front controller (used ONLY when deployed on Vercel).
- * Apache/Docker and local `php -S` continue serving root *.php files directly.
+ * Apache/Docker (Render) and local `php -S` continue serving root *.php files directly.
  */
 
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
 
-// On Vercel, only /tmp is writable at runtime (the deployment bundle is read-only).
+// On Vercel, only /tmp is writable at runtime (deployment bundle is read-only).
 // Default DB_PATH and UPLOAD_DIR to /tmp automatically if not overridden in Vercel UI.
-if (getenv('VERCEL') !== false) {
+if (getenv('VERCEL') !== false && trim((string) getenv('VERCEL')) !== '') {
     $envDb = getenv('DB_PATH');
     if ($envDb === false || trim($envDb) === '') {
         putenv('DB_PATH=/tmp/internlaunch.sqlite');
@@ -31,11 +31,12 @@ $path = preg_replace('#/+#', '/', $path) ?? $path;
 
 // Block direct requests to internal folders, dotfiles, and sensitive extensions
 if (
-    preg_match('#^/(database|includes|uploads|docs|api)(/|$)#i', $path) === 1 ||
+    preg_match('#^/(database|includes|uploads|docs|tools|api|vendor|config)(/|$)#i', $path) === 1 ||
     preg_match('#(^|/)\.#', $path) === 1 ||
-    preg_match('#\.(sqlite|sqlite3|db|env|yaml|yml|md|json)$#i', $path) === 1
+    preg_match('#\.(sqlite|sqlite3|db|sql|log|ini|env|yaml|yml|md|json|py|ps1)$#i', $path) === 1
 ) {
     http_response_code(403);
+    header('X-Content-Type-Options: nosniff');
     exit('Forbidden');
 }
 
@@ -44,18 +45,25 @@ if ($path === '/' || $path === '') {
     $path = '/index.php';
 }
 
-// Strict allowlist of public PHP endpoints (prevents arbitrary file inclusion)
+// Strict allowlist of public PHP endpoints (prevents arbitrary file inclusion / traversal)
 $allowedRoutes = [
     '/index.php',
-    '/resume.php',
-    '/biodata.php',
     '/apply.php',
     '/process.php',
     '/confirmation.php',
-    '/admin.php',
-    '/download.php',
+    '/my-resume.php',
+    '/my-biodata.php',
+    '/health.php',
     '/404.php',
 ];
+
+// Serve robots.txt directly if routed through api/index.php
+if ($path === '/robots.txt' && is_file($root . '/robots.txt')) {
+    header('Content-Type: text/plain; charset=UTF-8');
+    header('X-Content-Type-Options: nosniff');
+    readfile($root . '/robots.txt');
+    exit;
+}
 
 chdir($root);
 
