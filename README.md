@@ -7,11 +7,11 @@
 A full-stack, zero-framework web application built for **Web Technology Lab (`24CSL54`)** — combining semantic HTML5, plain CSS3 with Light/Dark theming, JavaScript & jQuery validation, Lenis + GSAP motion, hardened PHP 8 processing, SQLite (PDO), and Dockerized deployment for Render.
 
 [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net/)
-[![SQLite](https://img.shields.io/badge/Database-SQLite%20(PDO)-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![SQLite](https://img.shields.io/badge/Database-SQLite%20%28PDO%29-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![HTML5 & CSS3](https://img.shields.io/badge/Frontend-HTML5%20%7C%20CSS3-D97757?style=flat-square&logo=html5&logoColor=white)](https://developer.mozilla.org/)
 [![jQuery 3.7](https://img.shields.io/badge/Scripting-JS%20%2B%20jQuery%203.7-0769AD?style=flat-square&logo=jquery&logoColor=white)](https://jquery.com/)
 [![Lenis + GSAP](https://img.shields.io/badge/Motion-Lenis%20%2B%20GSAP-1F1E1D?style=flat-square)](https://gsap.com/)
-[![Docker](https://img.shields.io/badge/Container-Docker%20(Apache)-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
+[![Docker](https://img.shields.io/badge/Container-Docker%20%28Apache%29-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
 [![Render](https://img.shields.io/badge/Cloud-Render%20Free%20Tier-46E3B7?style=flat-square&logo=render&logoColor=1F1E1D)](https://render.com/)
 
 **Live Demo:** `[PLACEHOLDER — Add Render URL after deploying via DEPLOY.md]`
