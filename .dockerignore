@@ -16,6 +16,9 @@ README.md
 DEPLOY.md
 render.yaml
 router.php
+vercel.json
+.vercelignore
+api
 *.log
 .DS_Store
 Thumbs.db
