@@ -2,8 +2,8 @@
 /**
  * includes/db.php
  * Zero-configuration SQLite connection via PDO.
- * Automatically creates the database directory, SQLite schema, and protected uploads/
- * directory on first run — making ephemeral cloud restarts (like Render free tier) seamless.
+ * Automatically creates database/, uploads/, defensive .htaccess guards, tables,
+ * and safely migrates older databases by adding access_token if missing.
  */
 
 declare(strict_types=1);
@@ -15,9 +15,6 @@ if (count(get_included_files()) === 1) {
 
 require_once __DIR__ . '/functions.php';
 
-/**
- * Ensure uploads/ directory and its defensive .htaccess / index.php guards exist.
- */
 function ensure_upload_directory(): string
 {
     $uploadDir = get_upload_dir();
@@ -44,6 +41,10 @@ Options -Indexes -ExecCGI
 <IfModule mod_authz_core.c>
     Require all denied
 </IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
 HTACCESS;
         @file_put_contents($htaccessPath, $htaccessContent . "\n");
     }
@@ -56,9 +57,6 @@ HTACCESS;
     return $uploadDir;
 }
 
-/**
- * Return a singleton PDO connection to the SQLite database with tables initialized.
- */
 function get_db(): PDO
 {
     static $pdo = null;
@@ -66,7 +64,6 @@ function get_db(): PDO
         return $pdo;
     }
 
-    // Ensure uploads/ is ready alongside database/
     ensure_upload_directory();
 
     $dbPath = get_db_path();
@@ -83,31 +80,32 @@ function get_db(): PDO
     }
 
     $pdo = new PDO('sqlite:' . $dbPath, null, null, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,       // Throw exceptions on DB errors
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,  // Return clean associative arrays
-        PDO::ATTR_EMULATE_PREPARES => false,               // Use real prepared statements
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
     ]);
 
-    // Enable foreign keys and safer concurrency for SQLite
-    $pdo->exec('PRAGMA foreign_keys = ON;');
-    $pdo->exec('PRAGMA journal_mode = WAL;');
     $pdo->exec('PRAGMA busy_timeout = 5000;');
+    $pdo->exec('PRAGMA foreign_keys = ON;');
+    try {
+        // WAL improves concurrent read/write throughput on local & single-container Render disks
+        $pdo->exec('PRAGMA journal_mode = WAL;');
+    } catch (Throwable $ex) {
+        // Fallback silently to default rollback journal if filesystem disallows WAL shm files
+    }
 
     initialize_schema($pdo);
 
     return $pdo;
 }
 
-/**
- * Create database tables idempotently if they do not exist yet.
- * Using two normalized tables keeps dynamic projects cleanly structured.
- */
 function initialize_schema(PDO $pdo): void
 {
     $pdo->exec(<<<SQL
 CREATE TABLE IF NOT EXISTS applications (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     application_code TEXT UNIQUE,
+    access_token TEXT UNIQUE,
     full_name TEXT NOT NULL,
     email TEXT NOT NULL,
     phone TEXT NOT NULL,
@@ -152,4 +150,22 @@ CREATE INDEX IF NOT EXISTS idx_applications_created_at ON applications(created_a
 CREATE INDEX IF NOT EXISTS idx_applications_role ON applications(preferred_role);
 CREATE INDEX IF NOT EXISTS idx_projects_application_id ON application_projects(application_id);
 SQL);
+
+    // Safe migration: if an older SQLite DB exists without access_token, add & backfill it
+    $cols = $pdo->query('PRAGMA table_info(applications)')->fetchAll();
+    $colNames = array_column($cols, 'name');
+    if (!in_array('access_token', $colNames, true)) {
+        $pdo->exec('ALTER TABLE applications ADD COLUMN access_token TEXT;');
+    }
+    $missing = $pdo->query("SELECT id FROM applications WHERE access_token IS NULL OR access_token = ''")->fetchAll();
+    if (!empty($missing)) {
+        $upd = $pdo->prepare('UPDATE applications SET access_token = :tok WHERE id = :id');
+        foreach ($missing as $row) {
+            $upd->execute([
+                ':tok' => bin2hex(random_bytes(16)),
+                ':id' => (int) $row['id'],
+            ]);
+        }
+    }
+    $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_applications_access_token ON applications(access_token);');
 }

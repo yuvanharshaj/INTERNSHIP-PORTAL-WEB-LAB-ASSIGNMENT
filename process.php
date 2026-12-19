@@ -37,9 +37,15 @@ function fail_and_redirect(array $errors, array $oldInput, string $notice = ''):
     redirect_to('apply.php');
 }
 
-// 1. Accept POST requests only — direct GET visits bounce back to the form
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+// 1. Accept POST requests only — direct GET/HEAD visits bounce back, other verbs get 405
+$method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? ''));
+if ($method === 'GET' || $method === 'HEAD') {
     redirect_to('apply.php');
+}
+if ($method !== 'POST') {
+    header('Allow: GET, POST');
+    http_response_code(405);
+    exit('Method Not Allowed');
 }
 
 // 2. Detect when PHP silently drops $_POST and $_FILES because post_max_size was exceeded
@@ -51,27 +57,8 @@ if (empty($_POST) && empty($_FILES) && $contentLength > 0) {
     );
 }
 
-// 3. Verify CSRF token to ensure this POST originated from our own apply.php form
-$submittedToken = isset($_POST['csrf_token']) && is_string($_POST['csrf_token']) ? $_POST['csrf_token'] : '';
-if (!verify_csrf_token($submittedToken)) {
-    fail_and_redirect(
-        ['Your session token expired or was invalid. Please review and submit the form again.'],
-        []
-    );
-}
-
-// 4. Honeypot bot check — real humans never fill this off-screen field
-$honeypot = isset($_POST['website_url']) && is_string($_POST['website_url']) ? trim($_POST['website_url']) : '';
-if ($honeypot !== '') {
-    rotate_csrf_token();
-    fail_and_redirect(
-        [],
-        [],
-        'Submission could not be accepted. Please try again normally.'
-    );
-}
-
-// 5. Read and trim all incoming text fields.
+// 3. Read and trim all incoming text fields BEFORE CSRF check so we can preserve
+//    the user's typed values if their session expired or CSRF token became stale.
 // WHY trim here instead of htmlspecialchars()?
 // We store clean raw text using prepared statements and escape ONLY when outputting HTML (via e()).
 // Calling htmlspecialchars() before DB storage would corrupt characters like "&" into "&amp;"!
@@ -121,7 +108,7 @@ $oldInput = [
     'score_value' => $scoreValueRaw,
     'twelfth_percent' => $twelfthRaw,
     'tenth_percent' => $tenthRaw,
-    'interests' => [],
+    'interests' => array_values(array_filter($rawInterests, 'is_string')),
     'preferred_role' => $preferredRole,
     'preferred_duration' => $preferredDuration,
     'preferred_mode' => $preferredMode,
@@ -130,6 +117,41 @@ $oldInput = [
     'motivation' => $motivation,
     'declaration' => $declaration ? '1' : '',
 ];
+foreach (array_slice($rawProjects, 0, MAX_PROJECTS) as $projDraft) {
+    if (is_array($projDraft)) {
+        $oldInput['projects'][] = [
+            'title' => trim((string) ($projDraft['title'] ?? '')),
+            'tech_stack' => trim((string) ($projDraft['tech_stack'] ?? '')),
+            'description' => trim((string) ($projDraft['description'] ?? '')),
+            'project_url' => trim((string) ($projDraft['project_url'] ?? '')),
+        ];
+    }
+}
+
+// 4. Verify CSRF token to ensure this POST originated from our own apply.php form
+$submittedToken = isset($_POST['csrf_token']) && is_string($_POST['csrf_token']) ? $_POST['csrf_token'] : '';
+if (!verify_csrf_token($submittedToken)) {
+    // Keep only allowlisted interests when preserving draft after expired session
+    $oldInput['interests'] = array_values(array_intersect($oldInput['interests'], get_technical_interests()));
+    fail_and_redirect(
+        ['Your session token expired or was invalid. Your typed details have been preserved—please review, re-attach your resume, and submit again.'],
+        $oldInput
+    );
+}
+
+// 5. Honeypot bot check — real humans never fill this off-screen field
+$honeypot = isset($_POST['website_url']) && is_string($_POST['website_url']) ? trim($_POST['website_url']) : '';
+if ($honeypot !== '') {
+    rotate_csrf_token();
+    fail_and_redirect(
+        [],
+        [],
+        'Submission could not be accepted. Please try again normally.'
+    );
+}
+
+$oldInput['interests'] = [];
+$oldInput['projects'] = [];
 
 $errors = [];
 
@@ -248,7 +270,7 @@ if ($skillsTagsRaw !== '') {
         if ($t === '') {
             continue;
         }
-        $t = substr($t, 0, 32);
+        $t = function_exists('mb_substr') ? mb_substr($t, 0, 32, 'UTF-8') : substr($t, 0, 32);
         $alreadyAdded = false;
         foreach ($cleanTags as $existing) {
             if (strcasecmp($existing, $t) === 0) {
@@ -427,22 +449,25 @@ try {
 // 8. Save application + project rows inside ONE atomic SQLite transaction using PDO prepared statements.
 // WHY a transaction?
 // If inserting project #2 fails, SQLite rolls back the entire application so we never store half-baked data!
+$accessToken = bin2hex(random_bytes(16)); // Unguessable 32-hex token for private links
+
 try {
     $pdo = get_db();
     $pdo->beginTransaction();
 
-    $createdAtUtc = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z');
+    $nowUtc = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+    $createdAtUtc = $nowUtc->format('Y-m-d\TH:i:s\Z');
 
     $insertApp = $pdo->prepare(<<<SQL
 INSERT INTO applications (
-    application_code, full_name, email, phone, dob, gender, city,
+    application_code, access_token, full_name, email, phone, dob, gender, city,
     linkedin_url, github_url, degree, college, branch, year_semester,
     score_type, score_value, twelfth_percent, tenth_percent,
     interests_json, preferred_role, preferred_duration, preferred_mode,
     skills_tags, motivation, resume_original_name, resume_stored_name,
     resume_mime, resume_size, declaration_accepted, created_at
 ) VALUES (
-    NULL, :full_name, :email, :phone, :dob, :gender, :city,
+    NULL, :access_token, :full_name, :email, :phone, :dob, :gender, :city,
     :linkedin_url, :github_url, :degree, :college, :branch, :year_semester,
     :score_type, :score_value, :twelfth_percent, :tenth_percent,
     :interests_json, :preferred_role, :preferred_duration, :preferred_mode,
@@ -452,6 +477,7 @@ INSERT INTO applications (
 SQL);
 
     $insertApp->execute([
+        ':access_token' => $accessToken,
         ':full_name' => $fullName,
         ':email' => $email,
         ':phone' => $phone,
@@ -482,7 +508,7 @@ SQL);
     ]);
 
     $applicationId = (int) $pdo->lastInsertId();
-    $applicationCode = sprintf('INT-%s-%04d', date('Y'), $applicationId);
+    $applicationCode = sprintf('INT-%s-%04d', $nowUtc->format('Y'), $applicationId);
 
     $updateCode = $pdo->prepare('UPDATE applications SET application_code = :code WHERE id = :id');
     $updateCode->execute([
@@ -515,16 +541,14 @@ SQL);
         @unlink($destinationPath);
     }
     error_log('InternLaunch DB error: ' . $ex->getMessage());
-    fail_and_redirect(['A server error occurred while saving your application. Please try again.'], $oldInput);
+    $msg = stripos($ex->getMessage(), 'locked') !== false || stripos($ex->getMessage(), 'busy') !== false
+        ? 'The database is temporarily busy handling another submission. Please click Submit again in a moment.'
+        : 'A server error occurred while saving your application. Please try again.';
+    fail_and_redirect([$msg], $oldInput);
 }
 
-// 9. Rotate CSRF token & authorize this session to view its own confirmation sheet
+// 9. Rotate CSRF token
 rotate_csrf_token();
-if (!isset($_SESSION['submitted_codes']) || !is_array($_SESSION['submitted_codes'])) {
-    $_SESSION['submitted_codes'] = [];
-}
-$_SESSION['submitted_codes'][] = $applicationCode;
-$_SESSION['last_application_code'] = $applicationCode;
 
-// 10. PRG Redirect (HTTP 303) to formatted acknowledgement page
-redirect_to('confirmation.php?id=' . urlencode($applicationCode));
+// 10. PRG Redirect (HTTP 303) to private confirmation page using the random access token
+redirect_to('confirmation.php?t=' . urlencode($accessToken));

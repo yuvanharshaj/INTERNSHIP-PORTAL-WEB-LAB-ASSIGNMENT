@@ -9,14 +9,30 @@
  * so process.php independently re-validates every single rule on the server.
  */
 
-(function ($) {
+(function () {
     'use strict';
 
-    // Run only on pages that contain #internshipForm
-    var $form = $('#internshipForm');
-    if ($form.length === 0) {
+    var formEl = document.getElementById('internshipForm');
+    if (!formEl) {
         return;
     }
+
+    // Graceful guard: if jQuery failed to load (CDN + local fallback), reveal warning
+    // banner and leave the plain HTML form 100% visible, typeable, and submittable.
+    if (typeof window.jQuery === 'undefined') {
+        var warnBanner = document.getElementById('scriptFailBanner');
+        if (warnBanner) {
+            warnBanner.hidden = false;
+        }
+        return;
+    }
+
+    var $ = window.jQuery;
+    var $form = $(formEl);
+
+    // Upgrade visible skills text input into interactive pill tag box only when JS runs
+    $('#skillsTagsHidden').attr('type', 'hidden');
+    $('#tagUiWrapper').prop('hidden', false);
 
     // ---------- Constants (mirror includes/functions.php so client & server agree) ----------
     var TOTAL_STEPS = 4;
@@ -917,4 +933,4 @@
         maxReachedStep = TOTAL_STEPS;
     }
     renderStep(1);
-})(jQuery);
+})();

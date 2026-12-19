@@ -205,7 +205,7 @@ require __DIR__ . '/includes/header.php';
             <span class="eyebrow">Simple Workflow</span>
             <h2 class="section-title">How InternLaunch Works</h2>
             <p class="section-subtitle">
-                Complete your profile in minutes—backed by real-time inline validation, MIME-checked uploads, and a printable confirmation receipt.
+                Complete your profile in minutes—backed by real-time validation, verified resume uploads, and private printable Resume &amp; Bio-Data pages.
             </p>
         </div>
 
@@ -227,8 +227,8 @@ require __DIR__ . '/includes/header.php';
             </article>
             <article class="step-card">
                 <div class="step-number">04</div>
-                <h3>Get Confirmation ID</h3>
-                <p>Receive a unique acknowledgement code (like <code>INT-2026-0001</code>) with a print-ready summary sheet.</p>
+                <h3>Private Output Pages</h3>
+                <p>Receive a private token link with your printable acknowledgement, generated <strong>Resume</strong>, and <strong>Bio-Data</strong>.</p>
             </article>
         </div>
     </div>

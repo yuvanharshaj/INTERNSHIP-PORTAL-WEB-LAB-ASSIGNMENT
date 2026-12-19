@@ -1987,13 +1987,102 @@ textarea.form-control {
     background: var(--success-soft);
 }
 
+/* Progressive enhancement: hide JS-only wizard chrome when JavaScript is unavailable */
+html:not(.js) .js-only {
+    display: none !important;
+}
+
+/* Native accessible file input inside dropzone (always directly clickable on mobile & desktop) */
 .upload-file-input {
+    display: block;
+    margin: 0 auto 0.75rem;
+    max-width: 100%;
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    color: var(--text);
+    position: relative;
+    z-index: 2;
+}
+
+/* Notice banner shown ONLY when running on Vercel's ephemeral /tmp runtime */
+.vercel-demo-banner {
+    background: var(--accent-soft);
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 500;
+    padding: 0.45rem 0;
+    text-align: center;
+}
+
+.hp-field {
     position: absolute;
-    inset: 0;
-    opacity: 0;
-    width: 100%;
-    height: 100%;
-    cursor: pointer;
+    left: -10000px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* Hide inactive wizard steps ONLY under html.js so inputs stay typeable if JS fails */
+.wizard-step {
+    border: 0;
+    padding: 0;
+    margin: 0 0 2rem;
+    display: block;
+}
+
+html.js .wizard-step {
+    display: none;
+    margin-bottom: 0;
+}
+
+html.js .wizard-step.is-active {
+    display: block;
+    animation: fadeUpIn 240ms ease;
+}
+
+.footer-grid-simple {
+    grid-template-columns: 1.5fr 0.7fr 1.3fr;
+}
+
+.private-links-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.95rem 1.15rem;
+    margin-bottom: 1.5rem;
+    border-radius: var(--radius-md);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+}
+
+.private-links-label {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--accent-text);
+}
+
+.muted-inline {
+    font-weight: 400;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+}
+
+.detail-chip-label {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 0.35rem;
+}
+
+.project-summary-desc {
+    margin: 0.4rem 0 0;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
 }
 
 .upload-icon {
@@ -2085,15 +2174,7 @@ textarea.form-control {
     flex-shrink: 0;
 }
 
-/* Honeypot trap hidden off-screen */
-.hp-field {
-    position: absolute;
-    left: -10000px;
-    top: auto;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-}
+/* Duplicate .hp-field consolidated above with pointer-events: none */
 
 /* ==========================================================================
    8. 4-Step Application Wizard
@@ -2208,17 +2289,7 @@ textarea.form-control {
     box-shadow: var(--shadow-sm);
 }
 
-.wizard-step {
-    border: 0;
-    padding: 0;
-    margin: 0;
-    display: none;
-}
-
-.wizard-step.is-active {
-    display: block;
-    animation: fadeUpIn 240ms ease;
-}
+/* Note: .wizard-step progressive-enhancement rules live earlier in this file */
 
 .step-heading {
     margin-bottom: 1.5rem;
@@ -2986,7 +3057,8 @@ textarea.form-control {
     .option-grid-3,
     .detail-grid-2,
     .admin-kpi-grid,
-    .footer-grid {
+    .footer-grid,
+    .footer-grid-simple {
         grid-template-columns: 1fr;
     }
 

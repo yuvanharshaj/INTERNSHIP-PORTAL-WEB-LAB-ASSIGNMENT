@@ -168,7 +168,7 @@
     revealBatch('.step-card', 0.07);
 
     // Subtle reveal for document sheets, pre-footer CTA card, and section headers
-    var singleReveals = document.querySelectorAll('.section-header, .footer-cta-card, .doc-sheet, .admin-login-card');
+    var singleReveals = document.querySelectorAll('.section-header, .footer-cta-card, .doc-sheet');
     singleReveals.forEach(function (el) {
         gsap.fromTo(
             el,

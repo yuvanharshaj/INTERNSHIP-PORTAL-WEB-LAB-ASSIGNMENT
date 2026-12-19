@@ -1,26 +1,21 @@
 # Apache configuration for InternLaunch
 Options -Indexes
-
-# Custom 404 error page
 ErrorDocument 404 /404.php
 
-# Block direct access to internal folders and hidden files
+# Block direct access to internal folders, tools, api, and hidden dotfiles
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^(database|includes|docs)(/|$) - [F,L,NC]
-    RewriteRule ^uploads(/|$) - [F,L,NC]
+    RewriteRule ^(database|includes|docs|tools|uploads|api|vendor|config)(/|$) - [F,L,NC]
     RewriteRule (^|/)\. - [F,L]
 </IfModule>
 
-# Baseline HTTP security headers
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
 
-# Restrict sensitive file types from being served directly
-<FilesMatch "\.(sqlite|sqlite3|db|sql|log|env|ini|md|yaml|yml)$">
+<FilesMatch "\.(sqlite|sqlite3|db|sql|log|env|ini|md|yaml|yml|json|py|ps1)$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>

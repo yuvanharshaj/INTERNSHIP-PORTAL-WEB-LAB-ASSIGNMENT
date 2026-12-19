@@ -50,7 +50,7 @@ $oldProjects = isset($old['projects']) && is_array($old['projects']) && count($o
 $csrfToken = get_csrf_token();
 
 // Quick-add tag suggestions for Step 3
-$suggestedSkills = ['Java', 'Python', 'C#', 'JavaScript', 'Node.js', 'Express.js', 'PHP', 'HTML/CSS', 'React', 'SQL', 'MongoDB', 'Docker', 'Git', 'REST APIs'];
+$suggestedSkills = ['Java', 'Python', 'C#', 'JavaScript', 'Node.js', 'Express.js', 'PHP', 'HTML/CSS', 'React', 'SQL', 'SQLite', 'Docker', 'Git', 'REST APIs'];
 
 require __DIR__ . '/includes/header.php';
 ?>
@@ -73,6 +73,26 @@ require __DIR__ . '/includes/header.php';
 <div class="page-body">
     <div class="container wizard-shell">
 
+        <!-- Academic Demo Privacy Notice -->
+        <div class="alert alert-info" role="note">
+            <strong>Academic Demo &amp; Privacy Notice</strong>
+            This website is a college Web Technology Lab demonstration. Please do <strong>not</strong> enter sensitive real data (such as Aadhaar numbers, bank details, or passwords).
+        </div>
+
+        <!-- Shown only when JavaScript is disabled -->
+        <noscript>
+            <div class="alert alert-warning" role="status">
+                <strong>JavaScript is disabled</strong>
+                All four sections remain open and typeable below. You can still submit the form—PHP will validate every field on the server.
+            </div>
+        </noscript>
+
+        <!-- Revealed by validation.js only if jQuery failed to load -->
+        <div class="alert alert-warning" id="scriptFailBanner" role="alert" hidden>
+            <strong>Interactive helper script did not load</strong>
+            All inputs remain usable. Fill every field and click Submit—the server validates everything independently.
+        </div>
+
         <?php if ($flashNotice !== ''): ?>
             <div class="alert alert-warning" role="status">
                 <strong>Notice</strong>
@@ -91,8 +111,8 @@ require __DIR__ . '/includes/header.php';
             </div>
         <?php endif; ?>
 
-        <!-- 4-Step Progress Bar -->
-        <div class="wizard-progress" aria-label="Application progress">
+        <!-- 4-Step Progress Bar (hidden cleanly if JS is disabled so user sees all sections) -->
+        <div class="wizard-progress js-only" aria-label="Application progress">
             <div class="progress-track" role="progressbar" aria-valuemin="25" aria-valuemax="100" aria-valuenow="25" id="progressBarTrack">
                 <div class="progress-fill" id="progressFill"></div>
             </div>
@@ -104,19 +124,19 @@ require __DIR__ . '/includes/header.php';
                     </button>
                 </li>
                 <li>
-                    <button type="button" class="stepper-btn" data-step-target="2" disabled>
+                    <button type="button" class="stepper-btn" data-step-target="2">
                         <span class="stepper-num">2</span>
                         <span class="stepper-label">Education</span>
                     </button>
                 </li>
                 <li>
-                    <button type="button" class="stepper-btn" data-step-target="3" disabled>
+                    <button type="button" class="stepper-btn" data-step-target="3">
                         <span class="stepper-num">3</span>
                         <span class="stepper-label">Interests &amp; Role</span>
                     </button>
                 </li>
                 <li>
-                    <button type="button" class="stepper-btn" data-step-target="4" disabled>
+                    <button type="button" class="stepper-btn" data-step-target="4">
                         <span class="stepper-num">4</span>
                         <span class="stepper-label">Projects &amp; Resume</span>
                     </button>
@@ -157,7 +177,7 @@ require __DIR__ . '/includes/header.php';
                             id="full_name"
                             name="full_name"
                             class="form-control"
-                            placeholder="e.g., Ananya Rao"
+                            placeholder="e.g., John Doe"
                             value="<?= e((string) ($old['full_name'] ?? '')) ?>"
                             autocomplete="name"
                             maxlength="80"
@@ -490,21 +510,24 @@ require __DIR__ . '/includes/header.php';
                 </div>
 
                 <div class="form-group mt-2">
-                    <label class="form-label" for="skillTagInput">Languages &amp; Tools <span class="required-star">*</span> <span class="optional-tag">(Press Enter or comma to add, 1–15 tags)</span></label>
-                    <input type="hidden" name="skills_tags" id="skillsTagsHidden" value="<?= e((string) ($old['skills_tags'] ?? '')) ?>">
-                    <div class="tag-input-box" id="tagInputBox" aria-describedby="err_skills_tags">
-                        <input
-                            type="text"
-                            id="skillTagInput"
-                            class="tag-text-input"
-                            placeholder="Type a skill (e.g., Java, Docker) and press Enter"
-                            autocomplete="off"
-                        >
-                    </div>
-                    <div class="tag-suggestions" aria-label="Quick-add popular skills">
-                        <?php foreach ($suggestedSkills as $s): ?>
-                            <button type="button" class="tag-suggestion-btn" data-add-tag="<?= e($s) ?>">+ <?= e($s) ?></button>
-                        <?php endforeach; ?>
+                    <label class="form-label" for="skillsTagsHidden">Languages &amp; Tools <span class="required-star">*</span> <span class="optional-tag">(Comma-separated; tag pills activate with JS)</span></label>
+                    <!-- Real visible text input by default so users can ALWAYS type even if JS fails! -->
+                    <input type="text" class="form-control" name="skills_tags" id="skillsTagsHidden" placeholder="e.g., Java, Python, SQLite" value="<?= e((string) ($old['skills_tags'] ?? '')) ?>" aria-describedby="err_skills_tags" required>
+                    <div id="tagUiWrapper" class="js-only" hidden>
+                        <div class="tag-input-box" id="tagInputBox">
+                            <input
+                                type="text"
+                                id="skillTagInput"
+                                class="tag-text-input"
+                                placeholder="Type a skill (e.g., Java, Docker) and press Enter"
+                                autocomplete="off"
+                            >
+                        </div>
+                        <div class="tag-suggestions" aria-label="Quick-add popular skills">
+                            <?php foreach ($suggestedSkills as $s): ?>
+                                <button type="button" class="tag-suggestion-btn" data-add-tag="<?= e($s) ?>">+ <?= e($s) ?></button>
+                            <?php endforeach; ?>
+                        </div>
                     </div>
                     <span class="field-error" id="err_skills_tags" role="alert"></span>
                 </div>
@@ -553,7 +576,7 @@ require __DIR__ . '/includes/header.php';
                                             id="project_tech_<?= (int) $idx ?>"
                                             name="projects[<?= (int) $idx ?>][tech_stack]"
                                             class="form-control proj-tech"
-                                            placeholder="e.g., Node.js, Express, MongoDB"
+                                            placeholder="e.g., Node.js, Express, SQLite"
                                             maxlength="140"
                                             value="<?= e((string) ($proj['tech_stack'] ?? '')) ?>"
                                             required
@@ -667,15 +690,15 @@ require __DIR__ . '/includes/header.php';
                 </div>
             </fieldset>
 
-            <!-- Wizard Footer Controls -->
+            <!-- Wizard Footer Controls: Submit is NOT disabled in raw HTML! -->
             <div class="wizard-actions">
-                <button type="button" class="btn btn-secondary" id="prevStepBtn" hidden>&larr; Back</button>
+                <button type="button" class="btn btn-secondary js-only" id="prevStepBtn" hidden>&larr; Back</button>
                 <div class="wizard-actions-right">
-                    <button type="button" class="btn btn-primary" id="nextStepBtn">Next Step &rarr;</button>
-                    <button type="submit" class="btn btn-primary btn-lg" id="submitBtn" hidden disabled>Submit Application</button>
+                    <button type="button" class="btn btn-primary js-only" id="nextStepBtn">Next Step &rarr;</button>
+                    <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">Submit Application</button>
                 </div>
             </div>
-            <p class="submit-status-hint" id="submitStatusHint" aria-live="polite" hidden></p>
+            <p class="submit-status-hint js-only" id="submitStatusHint" aria-live="polite" hidden></p>
         </form>
     </div>
 </div>
