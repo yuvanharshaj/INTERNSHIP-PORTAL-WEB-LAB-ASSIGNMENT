@@ -64,6 +64,13 @@ python tools/show_db.py sql "SELECT application_code, full_name FROM application
 python tools/show_db.py watch          # Live refresh every 2 seconds
 ```
 
+### Verify Installation (Automated)
+
+```powershell
+php tools/verify_setup.php
+```
+Prints a pass/fail report for PHP extensions, writable storage directories, and SQLite schema initialization.
+
 ### Run with Docker (Render Parity)
 
 ```bash
