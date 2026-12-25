@@ -1,107 +1,77 @@
-<div align="center">
-
 # InternLaunch
 
-**Simple Online Startup Internship Application Portal**
+A minimal internship application portal for a Web Technology Lab project. Applicants fill a 4-step form, upload a resume, and get a private confirmation page plus printable Resume and Bio-Data pages tied to an unguessable token.
 
-Built for **Web Technology Lab (`24CSL54`)** — plain HTML5, CSS3 (Light/Dark themes), vanilla JavaScript & jQuery, Lenis + GSAP motion, procedural PHP 8, SQLite via PDO, and Docker on Render.
+**Tech:** PHP 8 (procedural), SQLite via PDO, plain HTML/CSS/JS (jQuery, Lenis, GSAP), Docker on Render.
 
-[![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net/)
-[![SQLite](https://img.shields.io/badge/Database-SQLite%20%28PDO%29-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-[![Docker](https://img.shields.io/badge/Container-Docker%20%28Apache%29-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
-[![Render](https://img.shields.io/badge/Cloud-Render%20Free%20Tier-46E3B7?style=flat-square&logo=render&logoColor=1F1E1D)](https://render.com/)
+## Quick Start
 
-**Live Demo:** `[PLACEHOLDER — Add Render URL after deploying via DEPLOY.md]`
-
-</div>
-
----
-
-## Academic Details
-
-| Field | Value |
-| :--- | :--- |
-| **Student** | Yuvan Harshaj (`1EP24CS181`) |
-| **Semester & Section** | V / C &middot; Dept. of Computer Science & Engineering |
-| **Institution** | East Point College of Engineering & Technology, Bengaluru *(VTU Autonomous)* |
-| **Subject** | Web Technology Lab (`24CSL54`) |
-| **Faculty** | Mrs. Rashmi T V |
-| **Academic Year** | 2026–2027 |
-
----
-
-## Simple Design & Privacy First
-
-- **Minimal navigation:** Only **Home**, **Apply Now**, and the **Light/Dark theme toggle**.
-- **No public personal data:** Resume and Bio-Data are generated **privately** from each applicant's own submission using an unguessable 32-character `access_token`:
-  - `confirmation.php?t=TOKEN`
-  - `my-resume.php?t=TOKEN`
-  - `my-biodata.php?t=TOKEN`
-  - Wrong or missing token → branded HTTP `404`. All private pages send `noindex, nofollow` and `Cache-Control: no-store`.
-- **No-JS safe form:** Every input stays visible, typeable, and submittable even if JavaScript fails to load.
-- **No web DB viewer:** Inspect the SQLite database safely from your terminal in **read-only mode** via `tools/show_db.py`.
-
----
-
-## Quick Start (One Command)
+Requires PHP 8.1+ with `pdo_sqlite`, `fileinfo`, `mbstring`.
 
 ```powershell
+# Windows
 powershell -ExecutionPolicy Bypass -File tools/run_local.ps1
 ```
-Open **http://localhost:8000** (press `Ctrl + C` to stop).
 
-### Inspect SQLite in the Terminal (Read-Only)
+Open <http://localhost:8000>. (Press `Ctrl+C` to stop.)
 
-```powershell
-python tools/show_db.py                # File path, size & table row counts
-python tools/show_db.py schema         # CREATE TABLE DDL, columns & foreign keys
-python tools/show_db.py applications   # All applications (--full to avoid truncation)
-python tools/show_db.py projects       # All projects with application codes
-python tools/show_db.py join           # Applications JOIN projects (FK demo)
-python tools/show_db.py latest 2       # Newest 2 applications in full blocks
-python tools/show_db.py count          # Totals & breakdown per role
-python tools/show_db.py sql "SELECT application_code, full_name FROM applications"
-python tools/show_db.py watch          # Live refresh every 2 seconds
-```
+First run auto-creates `database/internlaunch.sqlite` and the uploads directory.
 
-### Verify Installation (Automated)
+To check the environment before running:
 
 ```powershell
 php tools/verify_setup.php
 ```
-Prints a pass/fail report for PHP extensions, writable storage directories, and SQLite schema initialization.
 
-### Run with Docker (Render Parity)
+To inspect the database from the terminal (read-only, never modifies data):
 
-```bash
-docker build -t internlaunch .
-docker run --rm -p 10000:10000 -e PORT=10000 internlaunch
+```powershell
+python tools/show_db.py            # file path, size, row counts
+python tools/show_db.py schema     # table DDL, columns, foreign keys
+python tools/show_db.py applications
+python tools/show_db.py join       # applications LEFT JOIN projects (FK demo)
+python tools/show_db.py count      # totals per role
 ```
 
----
+## How It Works
 
-## Request & Submission Flow
+1. `apply.php` — 4-step form (details → education → interests → projects + resume upload). Client-side validation for UX; every rule is re-checked server-side in `process.php`.
+2. `process.php` — validates input, verifies the upload (extension, MIME via `finfo`, magic bytes), writes the file to `uploads/` under a random name, and inserts the application + its projects inside one SQLite transaction. Then redirects (HTTP 303) to `confirmation.php?t=TOKEN`.
+3. `confirmation.php`, `my-resume.php`, `my-biodata.php` — private pages. Without a valid 32-hex token they return a branded 404. They send `noindex`/`no-store` headers.
+4. `health.php` — JSON endpoint confirming PHP extensions and writable storage.
 
-```mermaid
-flowchart LR
-    U["Applicant Browser"] --> H["index.php (Home)"]
-    U --> A["apply.php (4-Step Wizard)"]
-    A -->|"POST + CSRF + File"| P["process.php (Validate & Upload)"]
-    P -->|"MIME + Magic Bytes"| UP["uploads/ (.htaccess Locked)"]
-    P -->|"PDO Transaction"| DB[("SQLite (database/internlaunch.sqlite)")]
-    P -->|"HTTP 303 PRG"| C["confirmation.php?t=TOKEN"]
-    C --> MR["my-resume.php?t=TOKEN"]
-    C --> MB["my-biodata.php?t=TOKEN"]
-    T["tools/show_db.py (mode=ro)"] -.-> DB
+## Repository Layout
+
+```
+index.php              home page with open roles
+apply.php              4-step application form
+process.php            server-side validation, upload, DB insert, redirect
+confirmation.php       private submission acknowledgement (token)
+my-resume.php          private generated resume (token)
+my-biodata.php         private generated bio-data (token)
+404.php                branded 404 (bad/missing token)
+health.php             JSON health check
+includes/              shared PHP: db.php (schema/connection), functions.php (helpers, CSRF, headers), header.php/footer.php (layout)
+assets/                css/style.css, js/{app,motion,validation}.js, img/favicon.svg
+database/              SQLite file (gitignored) + .htaccess guard
+uploads/               uploaded resumes (gitignored) + .htaccess guard
+api/                   no longer used (Vercel removed)
+tools/                 run_local.ps1, show_db.py, verify_setup.php
+docs/                  walkthrough, viva notes, demo script, submission sheet, report
+Dockerfile, render.yaml, router.php, robots.txt, manifest.json, .htaccess
 ```
 
----
+## Deployment (Render, recommended)
 
-## Documentation
+Push to GitHub, connect the repo to Render as a **Blueprint** using `render.yaml` (Docker, free tier, health check `/index.php`). Render supplies `$PORT` at runtime. See `DEPLOY.md` for the step-by-step.
 
-- [DEPLOY.md](DEPLOY.md) — GitHub → Render deployment & free-tier storage note.
-- [docs/CODE_WALKTHROUGH.md](docs/CODE_WALKTHROUGH.md) — Every file explained with a one-sentence viva pitch & flow diagram.
-- [docs/VIVA_NOTES.md](docs/VIVA_NOTES.md) — 30 targeted viva questions & answers.
-- [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) — 5-minute viva demo script with terminal DB commands.
-- [docs/SUBMISSION_SHEET_CONTENT.md](docs/SUBMISSION_SHEET_CONTENT.md) — Copy-paste checklist & file mapping.
-- [docs/PROJECT_REPORT.md](docs/PROJECT_REPORT.md) — Printable course report (~6–8 pages).
+**Free-tier caveat:** Render's free disk is ephemeral, so the SQLite DB and uploads reset on restart/redeploy. `includes/db.php` recreates the schema automatically. For demoing data, run locally and use `tools/show_db.py` on your laptop.
+
+## Docs
+
+- `DEPLOY.md` — deployment steps + pre-viva checklist
+- `docs/CODE_WALKTHROUGH.md` — every file explained
+- `docs/VIVA_NOTES.md` — 30 Q&A
+- `docs/DEMO_SCRIPT.md` — 5-minute demo script
+- `docs/SUBMISSION_SHEET_CONTENT.md` — values for the submission sheet
+- `docs/PROJECT_REPORT.md` — course report
