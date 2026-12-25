@@ -1,0 +1,22 @@
+{
+  "name": "InternLaunch – Startup Internship Portal",
+  "short_name": "InternLaunch",
+  "description": "Apply to startup internships in 4 simple steps and generate your private printable Resume & Bio-Data.",
+  "start_url": "/index.php",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#FAF9F5",
+  "background_color": "#FAF9F5",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["education", "business", "productivity"],
+  "icons": [
+    {
+      "src": "/assets/img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

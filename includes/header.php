@@ -31,6 +31,7 @@ send_security_headers((bool) $isPrivatePage);
     <meta name="description" content="<?= e($pageDescription) ?>">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#FAF9F5" id="metaThemeColor">
+    <link rel="manifest" href="/manifest.json">
     <?php if ($isPrivatePage): ?>
         <meta name="robots" content="noindex, nofollow">
     <?php endif; ?>
