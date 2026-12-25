@@ -235,3 +235,15 @@ require __DIR__ . '/includes/header.php';
 </section>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>
+
+<!-- JSON-LD Structured Data for Academic Web Lab Portal -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "InternLaunch",
+  "url": "https://github.com/yuvanharshaj/INTERNSHIP-PORTAL-WEB-LAB-ASSIGNMENT",
+  "description": "Startup Internship Application Portal built for Web Technology Lab (24CSL54)."
+}
+</script>
+
