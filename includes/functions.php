@@ -243,6 +243,9 @@ function send_security_headers(bool $isPrivatePage = false): void
     }
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: SAMEORIGIN');
+    header('Cross-Origin-Opener-Policy: same-origin');
+    header('Cross-Origin-Resource-Policy: same-origin');
+    header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
     header(
         "Content-Security-Policy: default-src 'self'; "
         . "script-src 'self' 'unsafe-inline' https://code.jquery.com https://cdn.jsdelivr.net; "
