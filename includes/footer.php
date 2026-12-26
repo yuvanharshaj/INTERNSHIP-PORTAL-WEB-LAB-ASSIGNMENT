@@ -28,7 +28,7 @@ $techStackChips = ['HTML5', 'CSS3', 'JavaScript', 'jQuery', 'PHP 8', 'SQLite', '
                         </p>
                     </div>
                     <div class="footer-cta-actions">
-                        <a href="/apply.php" class="btn btn-primary btn-lg">
+                        <a href="/public/apply.php" class="btn btn-primary btn-lg">
                             Apply Now
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M5 12h14"/>
@@ -44,7 +44,7 @@ $techStackChips = ['HTML5', 'CSS3', 'JavaScript', 'jQuery', 'PHP 8', 'SQLite', '
     <footer class="site-footer no-print">
         <div class="container footer-grid footer-grid-simple">
             <div class="footer-brand-col">
-                <a class="brand brand-footer" href="/index.php">
+                <a class="brand brand-footer" href="/public/index.php">
                     <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
                         <rect class="brand-mark-bg" width="32" height="32" rx="9"/>
                         <path class="brand-mark-glyph" d="M9 21.2L15.5 8.8L22 21.2H18.4L15.5 15.1L12.6 21.2H9Z"/>
@@ -60,8 +60,8 @@ $techStackChips = ['HTML5', 'CSS3', 'JavaScript', 'jQuery', 'PHP 8', 'SQLite', '
             <div>
                 <h2 class="footer-heading">Navigation</h2>
                 <ul class="footer-links">
-                    <li><a href="/index.php">Home</a></li>
-                    <li><a href="/apply.php">Apply Now</a></li>
+                    <li><a href="/public/index.php">Home</a></li>
+                    <li><a href="/public/apply.php">Apply Now</a></li>
                 </ul>
             </div>
 
@@ -108,17 +108,17 @@ $techStackChips = ['HTML5', 'CSS3', 'JavaScript', 'jQuery', 'PHP 8', 'SQLite', '
     ></script>
     <script>
         if (typeof window.jQuery === 'undefined') {
-            document.write('<script src="/assets/js/jquery.min.js"><\/script>');
+            document.write('<script src="/public/assets/js/jquery.min.js"><\/script>');
         }
     </script>
-    <script src="/assets/js/app.js"></script>
+    <script src="/public/assets/js/app.js"></script>
     <!-- Lenis smooth scroll + GSAP ScrollTrigger motion layer (progressive enhancement) -->
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
-    <script src="/assets/js/motion.js"></script>
+    <script src="/public/assets/js/motion.js"></script>
     <?php if ($loadValidationScript): ?>
-        <script src="/assets/js/validation.js"></script>
+        <script src="/public/assets/js/validation.js"></script>
     <?php endif; ?>
 </body>
 </html>

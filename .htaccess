@@ -1,6 +1,6 @@
 # Apache configuration for InternLaunch
 Options -Indexes
-ErrorDocument 404 /404.php
+ErrorDocument 404 /public/404.php
 
 # Block direct access to internal folders, tools, api, and hidden dotfiles
 <IfModule mod_rewrite.c>

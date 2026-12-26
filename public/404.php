@@ -7,19 +7,19 @@
 declare(strict_types=1);
 
 http_response_code(404);
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/../includes/functions.php';
 
 $pageTitle = 'Page Not Found (404) – InternLaunch';
 $pageDescription = 'The page or private token link you requested could not be found.';
 $activePage = '';
 
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 ?>
 
 <section class="page-hero">
     <div class="container">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-            <a href="/index.php">Home</a>
+            <a href="/public/index.php">Home</a>
             <span aria-hidden="true">/</span>
             <span aria-current="page">404 Not Found</span>
         </nav>
@@ -35,10 +35,10 @@ require __DIR__ . '/includes/header.php';
         <h2>We couldn't find that page.</h2>
         <p>The link may be mistyped or expired. Head back to the home page to browse roles or start a new application.</p>
         <div class="error-actions">
-            <a href="/index.php" class="btn btn-primary">Back to Home</a>
-            <a href="/apply.php" class="btn btn-secondary">Apply Now</a>
+            <a href="/public/index.php" class="btn btn-primary">Back to Home</a>
+            <a href="/public/apply.php" class="btn btn-secondary">Apply Now</a>
         </div>
     </div>
 </section>
 
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

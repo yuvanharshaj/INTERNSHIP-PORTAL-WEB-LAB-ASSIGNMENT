@@ -31,7 +31,7 @@ send_security_headers((bool) $isPrivatePage);
     <meta name="description" content="<?= e($pageDescription) ?>">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#FAF9F5" id="metaThemeColor">
-    <link rel="manifest" href="/manifest.json">
+    <link rel="manifest" href="/public/manifest.json">
     <?php if ($isPrivatePage): ?>
         <meta name="robots" content="noindex, nofollow">
     <?php endif; ?>
@@ -68,7 +68,7 @@ send_security_headers((bool) $isPrivatePage);
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.css">
-    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/public/assets/css/style.css">
 </head>
 <body class="<?= e($bodyClass) ?>">
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -81,7 +81,7 @@ send_security_headers((bool) $isPrivatePage);
 
     <header class="site-header no-print">
         <div class="container nav-container">
-            <a class="brand" href="/index.php" aria-label="InternLaunch home">
+            <a class="brand" href="/public/index.php" aria-label="InternLaunch home">
                 <svg class="brand-mark" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
                     <rect class="brand-mark-bg" width="32" height="32" rx="9"/>
                     <path class="brand-mark-glyph" d="M9 21.2L15.5 8.8L22 21.2H18.4L15.5 15.1L12.6 21.2H9Z"/>

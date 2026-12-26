@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/../includes/db.php';
 
 send_private_headers();
 
@@ -33,7 +33,7 @@ $scoreDisplay = $app['score_type'] === 'percentage'
     : number_format((float) $app['score_value'], 2) . ' / 10 CGPA';
 $initials = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', (string) $app['full_name']) ?: 'A', 0, 2));
 
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 ?>
 
 <section class="page-hero no-print">
@@ -139,4 +139,4 @@ require __DIR__ . '/includes/header.php';
     </div>
 </div>
 
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

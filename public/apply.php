@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/../includes/functions.php';
 start_secure_session();
 
 $pageTitle = 'Apply for Internship – InternLaunch';
@@ -52,7 +52,7 @@ $csrfToken = get_csrf_token();
 // Quick-add tag suggestions for Step 3
 $suggestedSkills = ['Java', 'Python', 'C#', 'JavaScript', 'Node.js', 'Express.js', 'PHP', 'HTML/CSS', 'React', 'SQL', 'SQLite', 'Docker', 'Git', 'REST APIs'];
 
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 ?>
 
 <section class="page-hero">
@@ -765,4 +765,4 @@ require __DIR__ . '/includes/header.php';
     </div>
 </template>
 
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

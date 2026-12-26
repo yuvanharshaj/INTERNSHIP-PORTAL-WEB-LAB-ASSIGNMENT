@@ -11,6 +11,10 @@ uploads/*
 !uploads/.htaccess
 !uploads/index.php
 
+# Public web root (tracked source only; runtime files handled above)
+public/database/
+public/uploads/
+
 # Secrets & local config
 .env
 .env.*

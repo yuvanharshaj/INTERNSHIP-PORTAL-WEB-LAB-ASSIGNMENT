@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/../includes/functions.php';
 
 $pageTitle = 'InternLaunch – Online Startup Internship Application Portal';
 $pageDescription = 'Discover hands-on engineering, AI/ML, cloud, data, and design internships at vetted early-stage startups. Apply in 4 simple steps.';
@@ -17,7 +17,7 @@ $activePage = 'home';
 $roles = get_internship_roles();
 $totalOpenings = array_sum(array_column($roles, 'openings'));
 
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 ?>
 
 <section class="hero">
@@ -234,7 +234,7 @@ require __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>
 
 <!-- JSON-LD Structured Data for Academic Web Lab Portal -->
 <script type="application/ld+json">

@@ -25,7 +25,7 @@ if (
 }
 
 if ($normalized === '/' || $normalized === '') {
-    require __DIR__ . '/index.php';
+    require __DIR__ . '/public/index.php';
     return true;
 }
 
@@ -39,5 +39,5 @@ if ($fullPath !== false && $rootDir !== false && str_starts_with($fullPath, $roo
 }
 
 http_response_code(404);
-require __DIR__ . '/404.php';
+require __DIR__ . '/public/404.php';
 return true;
