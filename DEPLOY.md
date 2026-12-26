@@ -55,5 +55,5 @@ Because of this:
 
 - [ ] **Wake the Render service early:** Open your live URL 5–10 minutes before evaluation so the free-tier container wakes up and loads fast.
 - [ ] **Start the local backup:** Run `powershell -ExecutionPolicy Bypass -File tools/run_local.ps1` so `http://localhost:8000` is ready if lab Wi-Fi drops.
-- [ ] **Test one fresh submission:** Attach a small PDF (< 2 MB) and confirm `confirmation.php?t=...`, `my-resume.php?t=...`, and `my-biodata.php?t=...` render cleanly.
+- [ ] **Test one fresh submission:** Attach a small PDF (< 2 MB) and confirm `/confirmation.php?t=...`, `/my-resume.php?t=...`, and `/my-biodata.php?t=...` render cleanly (these map to `/public/...` in the repo).
 - [ ] **Keep terminal ready for DB inspection:** Run `python tools/show_db.py join` or `python tools/show_db.py watch`.
